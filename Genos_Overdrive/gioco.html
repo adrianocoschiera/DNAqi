@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090927">
+<title>I Custodi del DNA • Genos Overdrive</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<main id="stage">
+<canvas id="screen" aria-label="Genos Overdrive, gioco arcade a Roma Neon"></canvas>
+<div class="scan"></div>
+<nav>
+<button id="pause" aria-label="Pausa" hidden><svg viewBox="0 0 24 24"><path d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>
+<button id="sound" aria-label="Attiva audio"><svg viewBox="0 0 24 24"><path d="M2 9h5l6-6v18l-6-6H2z"/><path id="waves" d="M16 8v8m4-11v14" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></button>
+<button id="full" aria-label="Schermo intero"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</nav>
+<div id="menu"></div>
+<div id="pad" hidden>
+<div class="dpad"><button data-k="up">▲</button><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
+<div class="act"><button data-k="guard">PARA</button><button id="door" data-k="door">ENTRA</button><button id="grab" data-k="grab">PRENDI</button><button data-k="ult">DNA</button><button data-k="jump">SALTA</button><button data-k="fire">AZIONE</button></div>
+</div>
+<output aria-live="polite" id="status"></output>
+</main>
+<script src="pixel.js"></script>
+<script src="arcade.js"></script>
+<script src="second-act.js"></script>
+<script src="third-act.js"></script>
+<script src="originals.js"></script>
+<script src="street-action.js"></script>
+<script src="infinity.js"></script>
+<script src="encounters.js"></script>
+<script src="world.js"></script>
+<script src="team.js"></script>
+<script src="options.js"></script>
+<script src="campaign.js"></script>
+<script src="heroes.js"></script>
+<script src="animazioni.js"></script>
+<script src="poses.js"></script>
+<script src="game.js"></script>
+</body></html>
