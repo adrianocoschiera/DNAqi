@@ -51,6 +51,7 @@ const routes=[
  ['Una voce da Ostia.','Una dal Colosseo.','La terza arriva da domani. È la tua.'],
  ['Il sole sorge su una città piena di voci diverse.','Sul primo filo del tavolo c’è un posto per te.']]
 ]
+routes.push(...varchi)
 for(const [i,r] of routes.entries()){
  const [title,boss,counter,goal,hint,color,sky,a,b,line,reply,voices,debrief]=r
  nightMissions.push({title,boss,counter,goal,hint,color,sky,done:counter+' +1',prize:'SEGNALE LIBERO!',portraits:[a,b],tempo:.109+i%3*.009,
@@ -67,7 +68,7 @@ const lastSong=[
  [17,'JJ • Prima fila','Per un momento nessuno parla. Poi JJ fischia le prime tre note di una canzone. Qualcuno sul fondo la conosce. La finisce per lui.'],
  [14,'Nightgene • Domani','L’orologio batte quattro colpi. Questa volta segna l’ora giusta. Nightgene lo infila in tasca. «Dai, perdiamo il prossimo treno. Andiamo a piedi.»']
 ]
-const isContact=()=>[9,11,13,16,18].includes(level)
+const isContact=()=>level===23?mirrorTouch():[9,11,13,16,18,21,22].includes(level)
 function bossMove(b,dir){
  const phase=b.rage
 

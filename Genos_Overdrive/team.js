@@ -13,7 +13,7 @@ function persist(){
 }
 function checkpoint(next=false){
  if(survival)return
- saved={path10:next&&level===19?{}:{...path10},level:next?(level+1)%chapters.length:level,bank:next?(level===19?0:score):bank,choice,duo,partner,difficulty}
+ saved={path10:next&&level===chapters.length-1?{}:{...path10},level:next?(level+1)%chapters.length:level,bank:next?(level===chapters.length-1?0:score):bank,choice,duo,partner,difficulty}
  persist()
 }
 function restoreRun(){
@@ -25,7 +25,7 @@ function restoreRun(){
 function newGame(two){
  path10={}
  duo=two;pickingTwo=false;bank=level=slide=0;round=1
- setMode(survival?'select':'prologue')
+ if(survival)setMode('select');else regia.enter('film','select')
 }
 function confirmHero(){
  if(duo&&!pickingTwo){
@@ -90,7 +90,7 @@ function pollPads(){
    else if(mode==='roof'&&['up','down'].includes(k))shift11(k==='up'?-1:1)
    else if(mode==='roof'&&k==='guard')setMode('train')
    else if(mode==='train'&&['left','right'].includes(k)){car11=(car11+(k==='left'?4:1))%5;setMode('train')}
-   else if(mode==='train'&&['up','down'].includes(k)){choice=(choice+(k==='up'?17:1))%18;setMode('train')}
+   else if(mode==='train'&&['up','down'].includes(k)){choice=(choice+(k==='up'?18:1))%19;setMode('train')}
    else if(mode==='train'&&k==='guard')setMode('home')
    else if(mode==='train'&&(k==='fire'||k==='ult')&&[1,4].includes(car11))menu.children[k==='fire'?1:2]?.onclick()
    else if(mode==='play'){

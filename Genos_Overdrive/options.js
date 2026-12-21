@@ -1,9 +1,11 @@
 let mapIndex=0
 function homeButtons(){
- const z=Math.min(H/540,W/458),y=H*.718
+ const z=Math.min(H/540,W/458),y=H*.696
  ui('1 GIOCATORE',mid-112*z,y,z,()=>newGame(false),true,210)
  ui('2 GIOCATORI',mid+112*z,y,z,()=>newGame(true),false,210)
- ui('GENOTRENO',mid,y+99*z,.82*z,()=>{car11=0;setMode('train')},false,211)
+ ui('GENOTRENO',mid-137*z,y+99*z,.82*z,()=>{car11=0;setMode('train')},false,177)
+ ui('GIOCA A MODO TUO',mid+82*z,y+99*z,.82*z,eyes.open,true,336)
+ ui('CREA IL TUO PERSONAGGIO',mid,y+142*z,.75*z,()=>forge.open(),false,370)
  const row=(texts,fns,h)=>texts.forEach((s,i)=>ui(s,mid+(i-1)*147*z,y+h*z,.77*z,fns[i],false,177))
  row([saved?'RIPRENDI':'MISSIONI','COMANDI','EXTRA'],[()=>{if(saved)restoreRun();else{duo=false;mapIndex=level;setMode('atlas')}},()=>{lastMode='home';setMode('help')},()=>setMode('settings')],51)
 }
@@ -11,7 +13,7 @@ function mapLayout(){
  const tall=W/H<1.12,cols=tall?4:5,w=tall?412:685,h=tall?650:470,z=Math.min(W/w,H/h)
  const x=mid-w*z/2,y=(H-h*z)/2
  const point=i=>{
-  const [u,v]=[[42,42],[62,21],[79,12],[26,33],[14,14],[87,34],[32,61],[42,12],[91,82],[8,89],[55,55],[69,43],[77,65],[51,29],[16,70],[91,9],[27,10],[13,47],[42,82],[62,85]][i]
+  const [u,v]=[[42,45],[63,22],[77,12],[25,32],[12,14],[89,34],[34,62],[42,9],[91,83],[8,89],[55,55],[70,43],[73,65],[51,27],[19,66],[91,9],[27,10],[10,40],[42,82],[60,85],[7,59],[25,85],[37,26],[76,85],[88,54]][i]
   return [u*w/100,(tall?106:68)+v*(tall?4.25:2.65)]
  }
  return {cols,w,h,z,x,y,point}
@@ -21,7 +23,7 @@ function mapKey(code){
  if(!d)return false
  const {point}=mapLayout(),[u,v]=point(mapIndex)
  let best=Infinity
- for(let i=0;i<20;i++){
+ for(let i=0;i<chapters.length;i++){
   const [x,y]=point(i),dx=x-u,dy=y-v,along=dx*d[0]+dy*d[1],cost=Math.hypot(dx,dy)+Math.abs(dx*d[1]-dy*d[0])*2
   if(along>0&&cost<best){best=cost;mapIndex=i}
  }
@@ -68,24 +70,25 @@ function optionButtons(){
  opt('DIFFICOLTA / '+difficulties[difficulty],-186,()=>difficulty=(difficulty+1)%3)
  opt(survival?'MODO / SOPRAVVIVENZA':'MODO / STORIA',-133,()=>survival=!survival)
  const soundOpt=(t,x,fn)=>ui(t,mid+x*z,H/2-80*z,z,()=>{fn();persist();layout()},false,175)
- soundOpt('VOCI / '+(voice?'SI':'NO'),-91,()=>{voice=!voice;if(voice)sayIT(choice,'Sono '+names[choice]+'. Pronti a partire!');else if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()})
+ soundOpt('VOCI / '+(voice?'SI':'NO'),-91,()=>{voice=!voice;if(voice)sayIT(choice,lines11[choice]);else regia.stop()})
  soundOpt('ROCK / '+(musicOn?'SI':'NO'),91,()=>musicOn=!musicOn)
  opt('DIVISA / '+uniforms[costumes][0],-27,()=>{costumes=(costumes+1)%uniforms.filter(a=>cleared.length>=a[1]).length})
- ui('GALLERIA',mid-96*z,H/2+235*z,z,()=>setMode('gallery'),false,176)
- ui('MENU',mid+96*z,H/2+235*z,z,()=>setMode('home'),true,176)
+ ui('ACCESSO / '+eyes.label(),mid,H/2+182*z,z,eyes.open,false,356)
+ ui('GALLERIA',mid-128*z,H/2+235*z,.87*z,()=>setMode('gallery'),false,147)
+ ui('TITOLI',mid,H/2+235*z,.87*z,()=>regia.enter('credits','settings'),false,134)
+ ui('MENU',mid+128*z,H/2+235*z,.87*z,()=>setMode('home'),true,134)
 }
 function optionsArt(){
  if(mode==='settings'){
   const z=Math.min(W/450,H/560)
   c.save();c.translate(mid,H/2);c.scale(z,z)
-  punchText('EXTRA',0,-238,24,gold)
+  punchText('IMPOSTAZIONI',0,-238,24,gold)
   const next=uniforms.find(a=>a[1]>cleared.length)
   print(next?next[0]+'  /  '+cleared.length+' di '+next[1]+' missioni completate':'Tutte le divise sbloccate',0,12,15,gold,395)
   label('RECORD / '+(survival?'ONDATE':'STORIA')+' / '+difficulties[difficulty],0,43,12,cyan)
   const ranking=records.filter(a=>!!a.round===survival&&(a.difficulty??1)===difficulty)
-  ranking.forEach((a,i)=>print((i+1)+'  '+names[a.id]+(a.mate!=null?' + '+names[a.mate]:'')+'   '+digits(a.score)+'   '+(a.round?'ONDATA '+a.round:'M'+(a.level+1)),0,65+i*24,16,i?'white':gold,406))
+  ranking.slice(0,4).forEach((a,i)=>print((i+1)+'  '+names[a.id]+(a.mate!=null?' + '+names[a.mate]:'')+'   '+digits(a.score)+'   '+(a.round?'ONDATA '+a.round:'M'+(a.level+1)),0,65+i*24,16,i?'white':gold,406))
   if(!ranking.length)print('Nessun punteggio in questa categoria.',0,90,15,'white',390)
-  print(typeof speechSynthesis==='undefined'?'Sintesi vocale non disponibile.':'Voci sintetiche italiane del dispositivo.',0,190,14,cyan,400)
   c.restore();return
  }
  const {w,h,z,x,y,point}=mapLayout()
@@ -96,8 +99,8 @@ function optionsArt(){
   const [a,b]=point(mapIndex-1),[u,v]=point(mapIndex)
   for(let n=0;n<26;n++)rect(a+(u-a)*n/26,b+(v-b)*n/26,4,3,gold)
  }
- for(let i=0;i<20;i++){
-  const [u,v]=point(i),sel=i===mapIndex,col=sel?gold:cleared.includes(i)?'#88ffaf':cyan
+ for(let i=0;i<chapters.length;i++){
+  const [u,v]=point(i),sel=i===mapIndex,col=sel?gold:cleared.includes(i)?'#88ffaf':i>=20?pink:cyan
   if(sel)box(u-24,v-20,48,40,7,'#ff934544')
   box(u-20,v-16,40,32,5,col);box(u-18,v-14,36,28,4,sel?'#84341d':'#151038')
   label(String(i+1).padStart(2,'0'),u,v,13,col)
@@ -117,7 +120,8 @@ function commandPanel(){
  tips.forEach((s,i)=>print(s,0,42+i*22,15,i>3?gold:cyan,516))
  c.restore()
 }
-function sayIT(i,line){
+function sayIT(i,line){regia.dub(i,line)}
+function systemVoice(i,line){
  if(!voice||!enabled||typeof speechSynthesis==='undefined'||typeof SpeechSynthesisUtterance==='undefined')return
  const a=new SpeechSynthesisUtterance(line)
  const it=speechSynthesis.getVoices().filter(v=>/^it(-|_|$)/i.test(v.lang))
@@ -235,8 +239,8 @@ function trainUI(){
  if(car11===4){
  for(const [key,name,x] of [['calm','CALMA',-110],['assist','AUTO',110]])add(name+(career11[key]?' ON':' OFF'),x,397,()=>{career11[key]=!career11[key];reduced=career11.calm||matchMedia('(prefers-reduced-motion: reduce)').matches;save11();refresh()},201,career11[key])
  }
- add('PREC.',-162,221,()=>{choice=(choice+17)%18;refresh()},105)
- add('SUCC.',162,221,()=>{choice=(choice+1)%18;refresh()},105)
+ add('PREC.',-162,221,()=>{choice=(choice+18)%19;refresh()},105)
+ add('SUCC.',162,221,()=>{choice=(choice+1)%19;refresh()},105)
  add('INDIETRO',-149,478,()=>nav(-1),140)
  add('MENU',0,478,()=>setMode('home'),130)
  add('AVANTI',149,478,()=>nav(1),140)

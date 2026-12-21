@@ -21,6 +21,7 @@ const heroes=[
 ]
 const thumbnails=[]
 function face(i,x,y,s){
+ if(i===18){c.drawImage(forge.card(false),x,y,s,s);return}
  if(!thumbnails[i]){
   let im=cast(i)
   if(!ok(im))return
@@ -37,8 +38,8 @@ function board(){
  return {tall,w,h,z,x:(W-w*z)/2,y:(H-h*z)/2,grid:tall?112:79}
 }
 function selectHero(i){
- if(pickingTwo&&(i+18)%18===firstPick)i+=i>choice?1:-1
- choice=(i+18)%18;tone(490+choice*9,.09);layout()
+ if(pickingTwo&&(i+19)%19===firstPick)i+=i>choice?1:-1
+ choice=(i+19)%19;tone(490+choice*9,.09);layout()
  $('status').textContent=names[choice]+' • '+heroes[choice][0]+' • '+chapters[level]
 }
 function selectUI(){
@@ -47,6 +48,7 @@ function selectUI(){
  button(duo&&!pickingTwo?'AVANTI':'INIZIA',w-101,h-48,1.08,confirmHero,true,156)
  button('INDIETRO',97,h-48,.89,backSelect,false,173)
  button('MAPPA '+(level+1)+' / '+chapters.length,w/2,h-48,1,()=>{if(pickingTwo){choice=firstPick;pickingTwo=false}mapIndex=level;setMode('atlas')},false,190)
+ if(!pickingTwo||firstPick!==18)button(choice===18?'★ '+names[18]:'IL MIO EROE',tall?438:549,tall?71:43,.78,()=>selectHero(18),choice===18,192)
  for(let i=0;i<18;i++){
   const b=document.createElement('button');b.ariaLabel=names[i];b.disabled=pickingTwo&&firstPick===i;b.setAttribute('aria-pressed',choice===i)
   Object.assign(b.style,{left:x+(62+i%6*86)*z+'px',top:y+(grid+47+Math.floor(i/6)*103)*z+'px',width:82*z+'px',height:99*z+'px'})
@@ -58,7 +60,7 @@ function selectUI(){
 function selectArt(){
  const {tall,w,h,z,x,y,grid}=board(),[a,b,d,col]=heroes[choice]
  c.save();c.translate(x,y);c.scale(z,z)
- punchText(duo?(pickingTwo?'2P / SCEGLI IL COMPAGNO':'1P / SCEGLI IL CUSTODE'):'SCEGLI IL CUSTODE',22,tall?71:46,tall?23:24,cyan,'left')
+ punchText(duo?(pickingTwo?'2P / SCEGLI IL COMPAGNO':'1P / SCEGLI IL CUSTODE'):'SCEGLI IL CUSTODE',22,tall?71:46,tall?17:21,cyan,'left')
  for(let i=0;i<18;i++){
   let u=22+i%6*86,v=grid+Math.floor(i/6)*103,on=choice===i
   box(u-1,v-1,81,98,4,on?gold:'#544889')
@@ -78,8 +80,8 @@ function selectArt(){
  punchText(names[choice],xx,yy,tall?26:19,gold)
  print((pickingTwo?'F  ':'X  ')+a,xx,yy+gap*1.25,tall?21:15,'white',tall?320:240)
  print((pickingTwo?'H  ':'C  ')+b,xx,yy+gap*2.23,tall?21:15,col,tall?320:240)
- print(d,xx,yy+gap*3.23,tall?19:14,'#dbcfff',tall?320:240)
- label(String(level+1).padStart(2,'0')+'  /  '+chapters[level],w/2,h-100,tall?16:13,cyan)
+ print(level===23?mirrors[choice][0]:legends.includes(choice)?'DNA • '+mirrors[choice][3]:d,xx,yy+gap*3.23,tall?19:14,'#dbcfff',tall?320:240)
+ label(String(level+1).padStart(2,'0')+'  /  '+(level===23?'SPECCHIO • '+legends.length+' SU 19':chapters[level]),w/2,h-100,13,cyan)
  c.restore()
 }
 // Silhouette paths in the source portrait coordinate space.

@@ -14,6 +14,7 @@ function poseIndex(step,jump,attack,hurt){
  return step?1+Math.floor(step*9)%2:0;
 }
 function drawFighter(hero,time,step,jump,attack,strike,hurt){
+ if(hero===18)return forge.draw(time,step,jump,attack,strike,hurt)
  if(hero===0){
   if(!ok(pic.adriano))return false
   const f=poseIndex(step,jump,attack,hurt)

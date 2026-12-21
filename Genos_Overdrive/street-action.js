@@ -114,7 +114,7 @@ function advanceThrows(dt){
   return false
  })
 }
-function canBreak(a){return !a.got&&!(isContact()&&a.mission)}
+function canBreak(a){return !a.got&&!(level===23&&a.mission&&a.x!==gates[stage]+73)&&!(isContact()&&a.mission)}
 function updateRoom(){
  if(!room.clear&&!bots.length){
   room.clear=true
@@ -175,6 +175,7 @@ function interactionHUD(){
  const door=doorAtPlayer(),near=nearestItem()
  const action=p.carry?'LANCIA':bots.some(b=>!b.boss&&distance(p,b)<68)?'PRESA':near?'PRENDI':''
  const entry=door==='save'?'SALVA':door==='lift'?'TETTO':door==='up'?'SALI':door==='down'?'SCENDI':door==='blocked'?'BLOCCATA':door==='back'?'SUL RETRO':room?'ESCI':'ENTRA'
+ if(eyes.active())eyes.hints(action||'PRENDI',mate&&mate.hp<=0?'AIUTO':door?entry:room?'ESCI':'ENTRA')
  if(touch){
   $('grab').textContent=action||'PRENDI'
   $('door').textContent=mate&&mate.hp<=0?'AIUTO':door?entry:room?'ESCI':'ENTRA'
@@ -182,8 +183,8 @@ function interactionHUD(){
   $('door').classList.toggle('ready',!!door&&door!=='blocked')
  }
  const messages=[]
- if(action)messages.push((touch?'':'R ')+action+(action==='PRESA'?'':' '+items[(p.carry||near).kind].name))
- if(door)messages.push((touch||door==='blocked'?'':'E ')+entry)
+ if(action)messages.push((touch||eyes.active()?'':'R ')+action+(action==='PRESA'?'':' '+items[(p.carry||near).kind].name))
+ if(door)messages.push((touch||eyes.active()||door==='blocked'?'':'E ')+entry)
  if(mate&&mate.hp>0){
   const msg=asPlayer(mate,()=>{
    const portal=doorAtPlayer()
