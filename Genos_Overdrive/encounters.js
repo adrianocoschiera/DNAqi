@@ -9,7 +9,10 @@ function signalBoss(b){
  shadow(b.x,b.y,62)
  c.save();c.translate(b.x,b.y);c.scale(1.84,1.84)
  c.translate(0,Math.round(2*Math.sin(t*5)))
- if(level===17){
+ if(level===23){c.scale(-.88,.88);c.globalAlpha=.85;drawFighter(lead.id,t,b.walking?t:0,0,b.punch,1,false);c.globalAlpha=1;ring(0,-54,54,2,col)}else if(level===24){
+  c.translate(0,-47);for(let i=0;i<8;i++){c.save();c.rotate(i*Math.PI/4+t*.25);polygon([-14,-28,0,-59,15,-32,0,-18],i%2?col:'#fff9ed');c.restore()}
+  ring(0,0,31,5,ink);ring(0,0,28,3,col);polygon([-26,-13,0,-26,26,-13,23,17,0,29,-23,17],trim);polygon([-21,-6,0,-1,21,-6,14,6,0,11,-14,6],ink);glint(0,4,8,pink)
+ }else if(level===17){
   const copy=cardLayers(17)
   if(copy){
    c.save();c.scale(-.75,.75);c.filter='hue-rotate(135deg) saturate(1.9)'

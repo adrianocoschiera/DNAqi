@@ -1,0 +1,17 @@
+GENOS OVERDRIVE  /  CREA IL TUO PERSONAGGIO
+
+Apri gioco.html e scegli CREA IL TUO PERSONAGGIO nel menu principale.
+Inserisci un nome di massimo 12 caratteri oppure lascia Nova.
+In Viso e Stile scegli aspetto, completo, accessorio e mobilità.
+In Poteri combina liberamente arma e potere DNA.
+Casuale cambia le caratteristiche e conserva il nome.
+Indietro esce senza salvare. Salva e gioca avvia la modalità singola.
+Dopo il prologo premi INIZIA. Nella selezione ritrovi il Custode
+in alto a destra con IL MIO EROE o il suo nome se già selezionato.
+
+Il browser conserva un solo profilo personale per sito. Se lo modifichi,
+la nuova versione sostituisce la precedente anche quando riprendi una partita.
+Cancellare i dati del sito elimina anche il profilo.
+
+Per GitHub carica la cartella genos-overdrive completa nello stesso percorso
+della versione precedente. Mantieni i nomi dei file e delle sottocartelle.

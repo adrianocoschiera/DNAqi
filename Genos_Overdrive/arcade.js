@@ -216,7 +216,7 @@ function arcadeHUD(){
  }
  rect(55,43,127,5,'#27204b');rect(55,43,p.energy*1.27,5,p.energy>=100?gold:'#009ff2');rect(55,43,p.energy*1.27,2,p.energy>=100?'#fff':cyan)
  label(digits(score),232,18,12,'white');label('DNA '+collected+'/8',230,37,10,cyan)
- if(p.energy>=100){box(10,56,158,17,3,black);label(touch?'DNA PRONTO!':'DNA PRONTO! PREMI C',89,64,8,gold)}
+ if(p.energy>=100){box(10,56,158,17,3,black);label(touch||eyes.active()?'DNA PRONTO!':'DNA PRONTO! PREMI C',89,64,8,gold)}
  if(targetBot&&!targetBot.boss&&targetBot.hp>0){
   let y=p.energy===100?76:56
   box(10,y,158,15,2,black);label(level>=5?['RAIL','GRU','ASTRO','CIAK','MARE'][level-5]||'ECO':level?level===1?'MED':'BASS':targetBot.punk?'PUNK':'CRT',17,y+7,8,pink,'left')

@@ -43,13 +43,14 @@ function script(){
  return story[level]
 }
 function beginStory(){
+ if(level===23)mirrorSetup()
  slide=0;setMode('intro')
 }
 function storyArt(){
  let [i,place,line]=script()[slide],tall=W/H<1.12,w=tall?410:762,h=tall?644:440,z=Math.min(W/w,H/h)
  c.save();c.translate(mid-w*z/2,(H-h*z)/2);c.scale(z,z)
  let col=i===16||i===17?pink:cyan
- label(mode==='prologue'?'PROLOGO':mode==='finale'?(level===4?'FINE ATTO I':level===7?'FINE ATTO II':level===9?'FINE ATTO III':level===14?'FINE ATTO IV':'FINALE'): 'MISSIONE '+String(level+1).padStart(2,'0')+' / '+chapters.length,21,tall?65:38,13,gold,'left')
+ label(mode==='prologue'?'PROLOGO':mode==='finale'?(level===4?'FINE ATTO I':level===7?'FINE ATTO II':level===9?'FINE ATTO III':level===14?'FINE ATTO IV':level===19?'FINE ATTO V':'FINALE'): 'MISSIONE '+String(level+1).padStart(2,'0')+' / '+chapters.length,21,tall?65:38,13,gold,'left')
  punchText(mode==='prologue'?'Il primo rintocco':chapters[level],21,tall?103:77,Math.min(tall?25:32,(w-40)/chapters[level].length),cyan,'left')
  let s=tall?204:224,x=tall?w/2-s/2:24,y=tall?128:119
  c.save();c.translate(x+s/2,y+s/2);c.rotate(-.045)
@@ -322,6 +323,7 @@ const threads=[
  ['Ultimo appello','il registro dei nomi'],['Battito di riserva','il ritmo del quartiere'],['Il filo rosso','la trama della rete'],['Luce riflessa','i riflessi della luna'],['Lame gemelle','le due metà del codice'],['Riparo','le mappe dei rifugi'],['Radio libera','i pezzi del ripetitore'],['Falce di luna','la firma della clinica'],['Alba','il percorso dei corrieri'],['Brina','i campioni congelati'],['Occhi aperti','le immagini perdute'],['Il peso della K','le prove del progetto K'],['Atlante','le coordinate celesti'],['Tre serrature','i calchi delle chiavi'],['Secondi rubati','i minuti rubati'],['Il diario di Riff','gli appunti del laboratorio'],['Fuori onda','le strofe della poesia'],['Lato B','le registrazioni di tuo fratello']
 ]
 function chapter10(){
+ if(level===24&&mode==='finale')return [...lastPages,[choice,'I Custodi del DNA',names[choice]+(duo?' e '+names[partner]:'')+' • '+legends.length+' forme conquistate su 19. Torna alla missione 24 con un altro Custode per scoprire la sua storia.']]
  if(mode==='intro'){
   const [title,item]=threads[choice]
   const clip=level===1?[[15,'K-01 • Ingresso segreto','Cerca la porta K-01 dopo il primo scontro. Riff ha trovato una bobina con due voci sovrapposte. Una è di JJ.']]:[]
@@ -333,8 +335,8 @@ function chapter10(){
   [[17,'La bobina intatta','Ho tolto il nastro e ho lasciato girare i piatti a vuoto. Unisono continua ad ascoltare il silenzio. Ho ancora la voce di mio fratello.']]
   return [...scene,...lastSong.slice(0,3),free?[14,'Il tempo restituito','L’orologio è in pezzi. Per la prima volta non so che ora sia. Da una radio arriva la voce di mia sorella. «Sei in ritardo.» È dal vivo.']:lastSong[3],
   [12,radio?'Epilogo • Radio di strada':'Epilogo • La casa delle voci',radio?'Ogni balcone diventa una stazione. Per sentire il finale delle storie bisogna bussare al vicino.':'Nel vecchio laboratorio apriamo un archivio. Il primo a entrare è JJ. Su ogni nastro scrive a mano il nome di chi parla.'],
-  [15,'Titoli di coda • I Custodi del DNA','In missione con '+names[choice]+(duo?' e '+names[partner]:'')+'. Soccorsi nell’ultima missione: '+rescued10+'/3. Roma, ore 06.13. Regia radio di Ape Riff.'],
-  [14,'Dopo i titoli • Binario 0',rescued10===3?'I tre superstiti mi hanno dato un biglietto. C’è la data di domani e la mia firma. Sul retro, una parola: «GenoTreno».':'Da sotto i binari arriva un quarto rintocco. Il tabellone si accende. «GenoTreno in arrivo. Provenienza: domani.»']]
+  [15,'Fine atto V • I Custodi del DNA','In missione con '+names[choice]+(duo?' e '+names[partner]:'')+'. Soccorsi nell’ultima missione: '+rescued10+'/3. Roma, ore 06.13. Regia radio di Ape Riff.'],
+  [14,'Atto VI • Binario 0',rescued10===3?'I tre superstiti mi hanno dato un biglietto. C’è la data di domani e la mia firma. Sul retro, una parola: «GenoTreno».':'Da sotto i binari arriva un quarto rintocco. Il tabellone si accende. «GenoTreno in arrivo. Provenienza: domani.»']]
  }
  const old=level===4?epilogue:level===7?lastBroadcast:level===9?fourthKnock:aboveRome
  if(!crossroads[level])return old

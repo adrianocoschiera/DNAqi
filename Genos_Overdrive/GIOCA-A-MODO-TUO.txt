@@ -1,0 +1,43 @@
+GENOS OVERDRIVE  |  GIOCA A MODO TUO
+
+Apri GIOCA A MODO TUO dalla schermata iniziale o dalla pausa.
+Le opzioni di controllo riguardano il giocatore 1. Scegli Disattivato per
+tornare ai comandi tradizionali. La guida si può attivare separatamente.
+
+MANO E TESTA
+Autorizza la webcam. Per Mano tieni la punta dell’indice al centro
+dell’inquadratura per circa due secondi, poi spostala per guidare il cursore.
+Per Testa guarda al centro, poi gira il viso o alza e abbassa il mento.
+Ferma il cursore su Torna al gioco finché il cerchio si riempie.
+Spostalo su un nemico per avvicinarti e attaccarlo. Per fermarti vai su
+uno spazio vuoto. Se cambi posizione, seleziona di nuovo la modalità.
+Prova inizialmente con velocità 50% e fissazione 800 ms.
+
+OCCHI E PUNTATORE OCULARE
+Per la calibrazione a nove punti e i dispositivi esterni leggi EYE-TRACKING.txt.
+Le modalità webcam sono sperimentali. Precisione e fluidità dipendono
+da luce, inquadratura e dispositivo. Per uscire dalla calibrazione usa
+Annulla o Esc. Le immagini sono elaborate sul dispositivo senza registrazione.
+
+PULSANTE UNICO
+Seleziona Pulsante unico e Torna al gioco. Puoi anche tenere premuto
+Spazio per 1,25 secondi nella schermata iniziale con i controlli classici.
+Premi Spazio o Invio quando si illumina la scelta desiderata.
+Puoi usare un sensore configurato per inviare uno di questi tasti.
+Regola Scansione da 700 a 2200 ms. In combattimento ogni scelta fa
+avanzare il gioco per circa un secondo, poi il gioco aspetta.
+Avanti si avvicina al nemico e lo attacca. Usa serve per oggetti e porte.
+DNA attiva il potere quando è carico. Le sequenze sui mezzi e sul tetto
+restano in tempo reale. Per rallentarle riduci la velocità.
+
+GUIDA CAA
+Attiva Guida CAA per vedere un simbolo e un breve suggerimento per volta.
+Per ascoltare le indicazioni abilita audio e voci. La lettura italiana usa
+la sintesi vocale disponibile nel browser. Le preferenze di scansione e
+guida sono memorizzate su questo dispositivo.
+
+INSTALLAZIONE
+Estrai lo ZIP e carica tutta la cartella genos-overdrive mantenendo i percorsi.
+Apri gioco.html tramite HTTPS o localhost. La webcam richiede un contesto
+sicuro e il permesso del browser. Conserva le cartelle eye e hand con le
+librerie MediaPipe Face Mesh e Hands e le rispettive licenze Apache 2.0.

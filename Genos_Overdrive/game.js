@@ -4,6 +4,7 @@ const names=['Adriano','Gabriele','Olga','Fiammetta','Sara','Fabio','Davide','Ca
 let page=0, slide=0;
 const portraits=new Map();
 function cast(i,full=false){
+ if(i===18)return forge.card(full)
  let key=names[i]+(full?'1':'');
  if(!portraits.has(key)){
  let img=new Image();img.src='cast/'+encodeURIComponent(key)+'.jpeg';portraits.set(key,img)
@@ -18,7 +19,7 @@ function turn(d){
 for(const name of ['logo','roma','adriano','street']){
  let image=new Image();image.src=name+'.png';pic[name]=image
 }
-const ok=i=>i.complete&&i.naturalWidth;
+const ok=i=>i instanceof HTMLCanvasElement||i.complete&&i.naturalWidth;
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h)),rand=(l,h)=>l+Math.random()*(h-l);
 let W,H,U,mid,narrow,clock=0,mode='home',lastMode='home',choice=0,record=0,touch=matchMedia('(pointer:coarse)').matches;
 try{record=+localStorage.genosScore||0}catch{}
@@ -41,7 +42,7 @@ const tracks=[]
 let playing=-1,blockedTrack=-1
 function music(){
  if(typeof Audio==='undefined')return
- const active=ac&&enabled&&musicOn&&!document.hidden&&mode!=='pause'
+ const active=ac&&enabled&&musicOn&&!document.hidden&&mode!=='pause'&&!regia.paused()
  const k=!active?-1:mode==='ride'?(ride13.phase==='pause'?-1:ride13.water?2:1):mode!=='play'?0:locked&&stage===3?2:1
  if(k!==playing){
   if(playing>=0)tracks[playing].pause()
@@ -51,7 +52,7 @@ function music(){
   a.loop=true;a.volume=.26
   a.play()?.catch(()=>{if(playing===k)blockedTrack=k})
  }
- if(k>=0)tracks[k].volume=typeof speechSynthesis!=='undefined'&&speechSynthesis.speaking?.08:k===2?.35:.27
+ if(k>=0)tracks[k].volume=(regia.speaking()||window.speechSynthesis?.speaking)?.07:k===2?.35:.27
 }
 addEventListener('visibilitychange',music)
 function syncSound(){
@@ -59,7 +60,7 @@ function syncSound(){
  $('waves').setAttribute('d',enabled?'M16 8v8m4-11v14':'M16 9l6 6m0-6l-6 6')
 }
 syncSound()
-$('sound').onclick=()=>{enabled=!enabled;if(!enabled&&typeof speechSynthesis!=='undefined')speechSynthesis.cancel();syncSound();audio();tone(660);$('sound').blur()}
+$('sound').onclick=()=>{enabled=!enabled;if(!enabled)regia.stop();syncSound();audio();tone(660);$('sound').blur()}
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').hidden=true}$('full').blur()}
 if(!document.fullscreenEnabled)$('full').hidden=true
 document.onfullscreenchange=()=>{$('full').setAttribute('aria-label',document.fullscreenElement?'Esci da schermo intero':'Schermo intero');resize()}
@@ -78,11 +79,14 @@ function ui(text,x,y,f,fun,main=false,width){
  menu.append(b)
 }
 function layout(){
+ if(mode==='forge'&&$('forge'))return
  menu.replaceChildren()
  const trainScreen=mode==='ride'||mode==='train'||mode==='roof'
  $('full').hidden=$('sound').hidden=trainScreen&&W<630*fit11()
- pad.hidden=!(mode==='play'&&touch);$('pause').hidden=mode!=='play'
+ pad.hidden=!(mode==='play'&&touch&&!eyes.active());$('pause').hidden=mode!=='play'
  const u=U,v=Math.min(H/540,W/360),q=Math.min(v,Math.max(u,.84)),m=mid
+ if(regia.active())return regia.buttons()
+ if(mode==='forge')return forge.editor()
  if(mode==='ride')return rideUI13()
  if(mode==='train')return trainUI()
  if(mode==='roof')return roofUI()
@@ -102,6 +106,7 @@ function layout(){
  }else if(mode==='prologue'||mode==='intro'||mode==='finale'){
  storyUI()
  }else if(mode==='pause'){
+ ui('GIOCA A MODO TUO',m,H*.82,q,eyes.open,false,280)
  ui('RIPRENDI',m,H*.42,q,()=>setMode('play'),true)
  ui('COMANDI',m,H*.553,q,()=>{lastMode='pause';setMode('help')})
  ui('MENU',m,H*.686,q,()=>setMode('home'))
@@ -116,7 +121,7 @@ function setMode(s){
  mode=s;focusIndex=0
  if(s==='select')pickingTwo=false
  for(const input of [keys,keys2])for(let key in input)delete input[key]
- if(typeof speechSynthesis!=='undefined')speechSynthesis.cancel()
+ regia.stop()
 
  pad.querySelectorAll('button').forEach(b=>b.classList.remove('pressed'))
  layout();narrate();$('status').textContent=({ride:'Inseguimento',train:'GenoTreno',roof:'Tetto',home:'Genos Overdrive',select:names[choice],play:chapters[level],pause:'Pausa',win:'Missione compiuta',lose:'Riprova',help:'Comandi',gallery:names[page],prologue:prologue[slide]?.[2],intro:script()[slide]?.[2],finale:script()[slide]?.[2]})[mode]
@@ -139,6 +144,8 @@ function press(k){
  if(k==='ult')overdrive()
 }
 onkeydown=e=>{
+ if(mode==='forge'){if(e.code==='Escape')setMode('home');return}
+ if(eyes.dialogKey(e))return
  let code=e.code
  if(code==='Tab'||e.ctrlKey||e.altKey||e.metaKey)return
  if((code==='Enter'||code==='Space')&&document.activeElement?.tagName==='BUTTON'&&mode!=='play'&&!(mode==='ride'&&ride13.phase==='live'))return
@@ -158,6 +165,8 @@ onkeydown=e=>{
   if(code!=='Escape'&&code!=='KeyP')decide10(['Digit2','ArrowRight'].includes(code)?2:1)
   return
  }
+ if(regia.active()&&code==='Escape')return regia.leave()
+ if(regia.active()&&['Space','KeyP'].includes(code))return menu.children[1]?.click()
  if(code==='Escape'||code==='KeyP'){
  if(mode==='select')backSelect();else if(mode==='atlas')setMode('select');else if(mode==='finale')menu.children[1]?.onclick();else if(mode==='play')setMode('pause');else if(mode==='pause')setMode('play');else if(mode==='help')setMode(lastMode);else if(mode==='intro')setMode('select');else setMode('home');return}
  if(mode==='atlas'&&mapKey(code))return
@@ -176,7 +185,7 @@ for(let b of pad.querySelectorAll('button')){
  b.onpointerdown=e=>{e.preventDefault();audio();b.setPointerCapture(e.pointerId);b.classList.add('pressed');press(b.dataset.k)}
  b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>{delete keys[b.dataset.k];b.classList.remove('pressed')}
 }
-addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;if(mode==='play')pad.hidden=false}audio()})
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;if(mode==='play'&&!eyes.active())pad.hidden=false}audio()})
 onblur=()=>{pause13();if(mode==='play')setMode('pause')}
 document.onvisibilitychange=()=>{if(document.hidden)pause13();if(document.hidden&&mode==='play')setMode('pause')}
 onresize=resize
@@ -208,6 +217,8 @@ function print(t,x,y,size,color='#fff',max=W*.93){
  c.font='bold '+size+'px "Courier New",monospace';c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;c.fillText(t,x,y,max)
 }
 function panel(){
+ if(regia.active())return regia.art()
+ if(mode==='forge')return
  if(mode==='ride')return rideArt13()
  if(mode==='train')return trainArt()
  if(mode==='roof')return roofArt()
@@ -271,6 +282,7 @@ let crates,reinforcements,freeze,shake,chain,chainTime,targetBot
 let reduced=career11.calm||matchMedia('(prefers-reduced-motion: reduce)').matches
 function announce(t,time=1.5){callout=t;calltime=time}
 function start(){
+ if(level===23)mirrorSetup()
  unlockNotice=''
  if(survival){arena=level;round=1;bank=0}
  gates=survival?[285,285,285,285]:routeGates
@@ -284,6 +296,8 @@ function start(){
  if(level&&!survival)for(let x of gates.slice(0,3))crates.push({x:x+73,y:305,mission:true})
  resetStreet();startTeam();lead=p;resetWorld();dangerZones=[];if(level===17)cast(17,true)
  if(resumeStage){loadStage(resumeStage);resumeStage=null}
+ if(!survival&&level===23&&stage===3)awaken(lead)
+ if(level===24){cast(1,true);cast(17,true)}
  setMode('play');announce(stage?'SETTORE '+(stage+1):survival?"SOPRAVVIVENZA":goals[level],2);beat=0
 }
 function wave(extra=false){
@@ -296,6 +310,7 @@ function wave(extra=false){
  let hp=(boss?52:stage===2?6:4)+(boss?Math.min(9,level)*6:Math.min(10,level)),side=i===2||extra&&i===0?-1:1;
  let punk=!boss&&(i+stage+Number(extra))%2===1
  if(punk)hp+=2
+ if(!survival&&boss&&level===24){hp=235;for(const h of alive()){h.energy=100;awaken(h)}}
  if(!survival&&boss&&path10[14]===1)hp*=.82
  hp=Math.ceil(hp*[.68,1,1.3][difficulty]*(mate?1.38:1)*(survival?1+round*.07:1))
  bots.push({role12:!boss&&i===(extra?0:1)&&(stage>0||level>0||survival)?1+(level+stage+Number(extra))%2:0,x:Math.max(p.x,mate?.x||0)+side*(boss?217:145+i*46),y:boss?300:[280,329,309,265][i],boss,punk,hp,max:hp,t:i+.7,flash:0,cd:boss?1.7:i===1?.79:1+i*.36,aim:0,stun:0,vx:0,punch:0})
@@ -309,6 +324,7 @@ function burst(x,y,col,n=10,msg=''){
 }
 function hit(b,d,heavy=d>=4){
  if(b.hp<=0)return
+ if(p.legendUntil>elapsed)d+=Math.ceil(d*(p.id%3===1?.75:.5))
  rumble10(b.boss&&b.hp<=d?1:heavy?.63:.2)
  task10('hit');if(heavy)task10('heavy')
  if(mate&&b.lastSlot&&p.slot!==b.lastSlot&&elapsed-b.lastTime<.42&&elapsed>=(b.linkReady||0)){
@@ -359,6 +375,7 @@ function complete(win){
  if(win&&!survival){
   if(!cleared.includes(level)){cleared.push(level);unlockNotice=uniforms.find(a=>a[1]===cleared.length)?.[0]}
   reward11=party().map(h=>names[h.id]+' +'+award11(h.id,'m'+level,100+20*rescued10)+' XP').join('   /   ')
+  if(level===23)earnLegend()
   checkpoint(true)
  }
  {
@@ -367,18 +384,20 @@ function complete(win){
  }
  record=Math.max(record,score)
  try{localStorage.genosScore=record}catch{}
- setMode(win?'win':'lose')
+ if(win&&!survival&&level===24)regia.enter('credits','win')
+ else setMode(win?'win':'lose')
  tone(win?440:230,.72,'triangle',.13,win?1100:55)
 }
 function overdrive(){
  if(p.energy<100||finish)return
+ if(!survival&&(legends.includes(p.id)||(level===24||level===23)&&stage===3))awaken(p)
  powerStart();sayIT(choice,linked?link11:heroes[choice][1]);boost=1.3;if(!linked)announce(heroes[choice][1]+'!',1.25)
  shots=shots.filter(s=>!s.enemy);p.timer=0
- p.power=[4,3,4,4,3,6,6,3,3,4,2,4,3,3,4,4,5,2][choice]+stats11(choice).skills[2]
+ p.power=[4,3,4,4,3,6,6,3,3,4,2,4,3,3,4,4,5,2,4][choice]+stats11(choice).skills[2]
  const living=bots.filter(b=>b.hp>0),col=heroes[choice][3]
  const nearest=[...living].sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))
  const wave=(range,dmg)=>{for(const bot of living)if(Math.abs(bot.x-p.x)<range)hit(bot,dmg,true)}
- switch(choice){
+ switch(choice===18?[7,2,9,17][forge.data.power]:choice){
  case 0:wave(210,14);break
  case 1:wave(180,6);break
  case 2:p.hp=Math.min(8,p.hp+4);for(const bot of living)bot.hold=2;break
@@ -402,6 +421,7 @@ function smash(a){
  if(!a.mission)task10("box")
  a.got=true
  if(a.mission){
+ if(level===23&&crates.filter(q=>q.mission&&q.got).length===3){awaken(lead);lead.energy=100}
  score+=400;p.hp=Math.min(8,p.hp+1)
  announce(nightMissions[level-5]?.done||['','MUSICISTA LIBERO!','AMPLI SPENTO!','NASTRO RECUPERATO!','CANALE APERTO!'][level],1.35)
  if(level===1)fx.push({free:true,x:a.x,y:a.y,vx:100,vy:-30,life:1.45,msg:'GRAZIE!'})
@@ -437,7 +457,7 @@ function attack(){
   let dx=(a.x-p.x)*p.dir
   if(!a.got&&a.hp!==0&&dx>=0&&Math.abs(a.y-p.y)<(a.boss?42:a.mission?40:30))origin=Math.min(origin,dx)
  }
- shots.push({owner:p,x:p.x+origin*p.dir,y:p.y,z:(choice===3?55:47)+p.z,v:p.dir*v,life:1.12,heavy,color,id:choice,seen:new Set()})
+ shots.push({owner:p,x:p.x+origin*p.dir,y:p.y,z:(choice===3?55:47)+p.z,v:p.dir*v,life:1.12,heavy,color,id:choice===18?(forge.data.weapon===1?3:18):choice,seen:new Set()})
  if(p.power>0&&choice===16)shots.push({owner:p,x:p.x-30*p.dir,y:p.y,z:52+p.z,v:p.dir*v,life:1.12,color,id:16,seen:new Set()})
  tone(heavy?180:310,.11,'sine',.13,55)
  if(choice===3)tone([740,880,1109][p.strike],.21,'sine',.055,1480)
@@ -497,11 +517,11 @@ function update(dt){
  if((chainTime-=dt)<=0){chain=0;targetBot=null}
  elapsed+=dt;calltime-=dt;boost-=dt
  fx=fx.filter(a=>{a.life-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;if(!a.msg)a.vy+=380*dt;return a.life>0})
- if(finish){if((finish-=dt)<=0){if([4,7,9,14,19].includes(level)){slide=0;setMode('finale')}else complete(true)}return}
+ if(finish){if((finish-=dt)<=0){if([4,7,9,14,19,24].includes(level)){slide=0;setMode('finale')}else complete(true)}return}
  for(const hero of alive())asPlayer(hero,()=>stepHero(dt))
  coordinate()
  if(!room&&!locked&&alive().some(a=>a.x>=gates[stage]))wave()
- advanceThrows(dt);worldTick(dt);advanceZones(dt);if(mode!=='play')return
+ alliedFire(dt);advanceThrows(dt);worldTick(dt);advanceZones(dt);if(mode!=='play')return
  const stopped=timeStop10>0||alive().some(a=>a.power>0&&[13,14].includes(a.id))
  const icy=alive().some(a=>a.power>0&&a.id===9)
 
@@ -606,7 +626,7 @@ function update(dt){
  if(reinforcements){reinforcements--;wave(true);return}
  let obj=crates.find(a=>a.mission&&!a.got&&a.x===gates[stage]+73)
  if(obj){
- if(calltime<.1)announce((obj.x<p.x?'< ':'')+targetHints[level]+(obj.x>=p.x?' >':''),.65)
+ if(calltime<.1)announce((obj.x<p.x?'< ':'')+ (level===23?(mirrorTouch()?'TOCCA L’ANELLO':'COLPISCI IL BLOCCO'):targetHints[level])+(obj.x>=p.x?' >':''),.65)
  return moveCamera(dt)
  }
  locked=false;stage++;shots=shots.filter(s=>!s.enemy)
@@ -635,6 +655,7 @@ function shadow(x,y,r){
  c.fillStyle='#050220ac';c.beginPath();c.ellipse(x,y,r,r*.23,0,0,Math.PI*2);c.fill()
 }
 function player(){
+ if(p.legendUntil>elapsed)wings(p)
  shadow(p.x,p.y,choice===1?44:31)
  c.save();c.translate(Math.round(p.x),Math.round(p.y-p.z));c.scale(p.dir,1)
  if(!reduced&&p.inv>0&&Math.floor(p.inv*10)%2)c.globalAlpha=.5
@@ -643,7 +664,7 @@ function player(){
   else if(p.attack&&!p.throwTime){
    const f=1-clamp(p.attack/(p.span12||.17),0,1)
    c.translate((choice===1?3:7)*Math.sin(Math.PI*f),0)
-  }else if(p.walk&&choice!==1)c.translate(0,-Math.abs(Math.sin(p.walk*9*Math.PI))*2)
+  }else if(p.walk&&choice!==1&&!(choice===18&&forge.data.chair))c.translate(0,-Math.abs(Math.sin(p.walk*9*Math.PI))*2)
  }
  fighterPose()
  if(choice>0){
@@ -711,14 +732,15 @@ function helix(item){
  }
 }
 function render(){
- let scale=Math.min(H*(touch?.73:1)/360,W/410)
+ let scale=Math.min((eyes.active()?H-eyes.height():H*(touch?.73:1))/360,W/410)
  view=Math.min(W/scale,1100)
- let w=view*scale,h=360*scale,top=(H-h)*(touch?(W>H?.09:.38):.5)
+ let w=view*scale,h=360*scale,top=eyes.active()?(H-eyes.height()-h)/2:(H-h)*(touch?(W>H?.09:.38):.5)
+ eyes.viewport(scale,top,(W-w)*.5)
  rect(0,0,W,H,'#0a0521')
  c.save();c.translate((W-w)*.5,top);c.scale(scale,scale);c.beginPath();c.rect(0,0,view,360);c.clip()
  c.save()
  if(!reduced&&shake>0)c.translate(Math.round(shake*Math.cos(elapsed*150)),Math.round(shake*Math.sin(elapsed*106)*.65))
- if(room)apartment();else if(level===0)city();else if(level===1)laboratory();else if(level===2)concert();else if(level<5)relayHall();else if(level<8)nightBackdrop(nightMissions[level-5]);else if(level===8)studioBackdrop();else if(level===9)coastBackdrop();else futureBackdrop()
+ if(room)apartment();else if(level===0)city();else if(level===1)laboratory();else if(level===2)concert();else if(level<5)relayHall();else if(level<8)nightBackdrop(nightMissions[level-5]);else if(level===8)studioBackdrop();else if(level===9)coastBackdrop();else if(level>=20){panorama();ensemble()}else futureBackdrop()
  c.save();c.translate(-Math.round(cam),0)
  if(!room){
  drawHouses();streetProps()
@@ -729,7 +751,7 @@ function render(){
  }
  }
  if(level===9)for(const a of crates)if(a.mission)beacon(a.x,a.y,a.got)
- if(level>=10&&isContact())for(const a of crates)if(a.mission&&!a.got)futureTarget(a.x,a.y)
+ if(level>=10&&isContact())for(const a of crates)if(a.mission&&!a.got&&(level!==23||a.x===gates[stage]+73))futureTarget(a.x,a.y)
  for(let a of crates)if(canBreak(a)){
  if(a.mission){missionObject(a);continue}
  let x=a.x,y=a.y;shadow(x,y,26);box(x-22,y-45,44,45,5,ink);box(x-19,y-42,38,38,4,'#814433')
@@ -766,6 +788,8 @@ function render(){
   const goals=party().map(h=>challenge10[h.id][2]+'  '+(h.progress10||0)+'/'+challenge10[h.id][1])
   goals.forEach((v,i)=>print((i?'2P  ':'1P  ')+v+(i?'':'   SOS '+rescued10+'/3'),view/2,90+i*14,11,i?cyan:gold,Math.min(310,view-26)))
  }
+ const activeForms=party().filter(h=>h.legendUntil>elapsed)
+ if(activeForms.length)print(activeForms.map(h=>mirrors[h.id][3]+' '+Math.ceil(h.legendUntil-elapsed)+'s').join('   /   '),view/2,340,13,gold,view-24)
  if(timeStop10>0)label('TEMPO SOSPESO',view/2,154,10,cyan)
  if(stage===3&&locked&&bots[0]){
  let b=bots[0],x=view/2
@@ -784,7 +808,7 @@ function render(){
  punchText('VAI',x-4,145,16,gold)
  for(let i=0;i<2;i++)for(let j=0;j<7;j++)rect(x+29+i*10-Math.abs(j-3)*3,136+j*3,7,4,i?'#ff6829':gold)
  }else if((stage===0||stage===3)&&elapsed<6){
- let t=stage===3?(touch?'SALTA GLI IMPULSI':'SPAZIO PER SALTARE'):(touch?'TIENI PREMUTO AZIONE':'TIENI PREMUTO X')
+ let t=eyes.prompt()|| (eyes.active()?'FISSA UN BERSAGLIO':stage===3?(touch?'SALTA GLI IMPULSI':'SPAZIO PER SALTARE'):(touch?'TIENI PREMUTO AZIONE':'TIENI PREMUTO X'))
  box(view/2-104,116,208,21,3,'#0c0931cd');label(t,view/2,126,9,'white')
  }
  cinema();if(liftTime>0)elevator10();c.restore()
@@ -792,14 +816,16 @@ function render(){
 let previous
 function frame(t){
  let dt=Math.min(.05,(t-(previous??t))/1000);previous=t;clock+=dt
- pollPads();music()
- if(mode==='play'&&(!ok(pic.street)||party().some(a=>!(usesCard(a.id)?cardLayers(a.id):ok(a.id?framesFor(a.id)[0]:pic.adriano))))){
+ if(eyes.tick(t)){requestAnimationFrame(frame);return}
+ if(regia.active())regia.tick(dt)
+ dt*=eyes.rate();pollPads();music()
+ if(mode==='play'&&(!ok(pic.street)||party().some(a=>a.id!==18&&!(usesCard(a.id)?cardLayers(a.id):ok(a.id?framesFor(a.id)[0]:pic.adriano))))){
  rect(0,0,W,H,ink)
  label('CARICAMENTO...',mid,H*.5,16*U,cyan);requestAnimationFrame(frame);return
  }
  if(mode==='ride')rideTick13(dt)
  if(mode==='roof')roofStep(dt)
- if(mode==='play')update(dt)
+ if(mode==='play'&&!eyes.waiting())update(dt)
  if(mode==='play')render()
  else{
  rect(0,0,W,H,'#0e092b');scenery()
@@ -828,7 +854,7 @@ function stepHero(dt){
  p.y=clamp(p.y+dy*dt*100,268,336)
  const mx=p.x-oldX,my=p.y-oldY,moved=Math.hypot(mx,my)
  p.walk=moved?p.walk+dt:0
- if(choice===1&&(!p.z||p.rail))p.travel+=moved*(mx?Math.sign(mx)*p.dir:Math.sign(my))/1.13
+ if((choice===1||choice===18&&forge.data.chair)&&(!p.z||p.rail))p.travel+=moved*(mx?Math.sign(mx)*p.dir:Math.sign(my))/1.13
  let prevZ=p.z
  p.vz-=940*dt;p.z=Math.max(0,p.z+p.vz*dt);if(!p.z){p.vz=0;p.double=p.airKick=false}
  if(!room&&prevZ>=32&&p.z<=32&&Math.abs(p.y-305)<24&&rails.some(x=>p.x>=x&&p.x<x+310)){
@@ -840,7 +866,7 @@ function stepHero(dt){
  hit(b,4);p.vz=295;p.z=51;tone(340,.17,'square',.04,820);break
  }
 
- if(isContact())for(const a of crates)if(a.mission&&!a.got&&Math.abs(a.x-p.x)<34&&Math.abs(a.y-p.y)<45&&p.z<34)smash(a)
+ if(isContact())for(const a of crates)if(a.mission&&!a.got&&(level!==23||a.x===gates[stage]+73)&&Math.abs(a.x-p.x)<34&&Math.abs(a.y-p.y)<45&&p.z<34)smash(a)
  if(choice===3)for(let a of pickups)if(!a.got&&Math.abs(a.x-p.x)<103){a.x+=(p.x-a.x)*dt*6;a.y+=(p.y-a.y)*dt*6}
  if((keys.fire||p.buffer||(career11.assist&&bots.some(b=>b.hp>0&&Math.abs(b.x-p.x)<72&&Math.abs(b.y-p.y)<24&&(b.x-p.x)*p.dir>=0)))&&!keys.guard&&!p.cd)attack()
  for(let item of pickups)if(!item.got&&Math.abs(p.x-item.x)<26&&Math.abs(p.y-item.y)<23&&p.z<39){

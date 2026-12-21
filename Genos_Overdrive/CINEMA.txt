@@ -1,0 +1,20 @@
+GENOS OVERDRIVE • ATTO VI
+I Custodi del DNA
+
+Per aggiornare il sito, copia la cartella genos-overdrive completa,
+compresa voci, mantenendo lo stesso percorso di gioco.html.
+
+Avvia una nuova storia a uno o due giocatori per vedere il prologo.
+SALTA passa alla selezione. PAUSA ferma la scena. AVANTI cambia scena.
+Da tastiera usa Spazio per la pausa ed Esc per uscire dal filmato.
+Continua e Sopravvivenza saltano il prologo.
+
+In EXTRA puoi attivare o disattivare VOCI e rivedere i TITOLI.
+I titoli partono anche dopo la vittoria nella missione 25.
+
+Le 338 battute in MP3 sono generate con due voci sintetiche italiane
+Piper elaborate per i personaggi. Per eventuali testi variabili o audio
+non disponibile il gioco può usare la sintesi vocale del dispositivo.
+Le schede dei modelli sono incluse nella cartella voci.
+https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/paola/medium
+https://huggingface.co/rhasspy/piper-voices/tree/main/it/it_IT/riccardo/x_low

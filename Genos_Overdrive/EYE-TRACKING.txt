@@ -1,0 +1,28 @@
+GENOS OVERDRIVE  |  EYE TRACKING PER IL GIOCATORE 1
+
+Pubblicazione
+Carica tutta la cartella genos-overdrive su GitHub Pages mantenendo il nome dei file.
+Apri gioco.html su HTTPS oppure su localhost. Non aprire la pagina con file:// per la webcam.
+La cartella eye contiene MediaPipe Face Mesh 0.4.1633559619 (licenza Apache 2.0 inclusa).
+Modello e video vengono elaborati sul dispositivo. Il gioco non salva né invia i fotogrammi.
+
+Avvio
+Scegli GIOCA A MODO TUO dalla schermata iniziale o dalla pausa, oppure EXTRA > ACCESSO.
+Puntatore oculare richiede un dispositivo configurato per muovere il cursore del mouse
+in modo continuo. Disattiva il clic automatico del dispositivo se ottieni due selezioni.
+Puoi provare anche con il mouse. Il gioco ricorda questa modalità, il tempo e la velocità.
+Occhi · Beta richiede il permesso a ogni nuova attivazione da parte del gioco.
+Scegli prima l'orientamento e le dimensioni della finestra. Con il viso ben illuminato,
+tieni ferma la testa e guarda ogni punto fino a quando si sposta. Per ricalibrare
+seleziona di nuovo Occhi · Beta. Se cambi scheda, la webcam viene spenta.
+Per interrompere il controllo seleziona Disattivato. Esc annulla la calibrazione.
+
+Comandi
+Fissa i pulsanti fino a riempire il cerchio, poi sposta lo sguardo.
+Mantieni lo sguardo sulle frecce per muoverti oppure su Azione o Para per tenerli premuti.
+Questi comandi continui si attivano dopo 240 ms. Guarda uno spazio libero per fermarti.
+Segui un nemico con lo sguardo per avvicinarti e attaccarlo. Vicino a una porta
+o a un oggetto usa il tasto contestuale della barra. Fissa DNA quando la carica è pronta.
+Per iniziare prova con velocità 50% e fissazione 800 ms. Anche il secondo giocatore
+risente della velocità scelta. Il tracciamento via webcam è sperimentale, dipende da
+luce, postura e dispositivo. Perdita del volto prolungata in combattimento = pausa.

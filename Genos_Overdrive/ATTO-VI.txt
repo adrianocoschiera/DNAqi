@@ -1,0 +1,28 @@
+GENOS OVERDRIVE  /  ATTO VI
+IL QUARTO RINTOCCO
+
+Per pubblicare, conserva la cartella genos-overdrive con tutti i file e
+le sottocartelle. La pagina di ingresso è genos-overdrive/gioco.html.
+
+Il biglietto della missione 20 conduce al Binario 0.
+Per iniziare direttamente scegli 1 GIOCATORE, salta il prologo e apri
+MAPPA. Seleziona il numero 21, premi SCEGLI e poi INIZIA.
+La scelta di una nuova missione può aggiornare il salvataggio locale.
+
+21  Roma sotterranea — libera gli sfiati sotto Termini.
+22  Il laboratorio segreto di Genos — recupera i nastri di Ada.
+23  Il multiverso delle differenze — attraversa le tre Rome.
+24  Lo specchio dei Custodi — scegli il protagonista prima di iniziare.
+    Passa dentro gli anelli e colpisci i blocchi. Dopo tre obiettivi
+    affronta il tuo riflesso. Vinci per salvare la forma nel browser.
+    Ripeti la missione con un altro protagonista per una nuova storia.
+    In coppia la prova e lo sblocco seguono il primo giocatore.
+    Il personaggio personalizzato occupa il posto di Nova.
+25  Tutte le voci di Roma — accendi i fari. Contro Pagina Bianca,
+    la squadra interviene automaticamente. Il colpo finale spetta a te.
+
+Quando il DNA è carico, usa il potere in campagna per attivare la
+forma sbloccata per 10 secondi. Tutte le forme aumentano i danni
+e recuperano salute. Le ali piumate curano di più, i fulmini aumentano
+ancora i danni e gli scudi prolungano l'invulnerabilità iniziale.
+Nel combattimento finale la prima trasformazione è automatica.
