@@ -1,0 +1,3 @@
+Settantotto, versione web. Carica tutti i file e le cartelle cosi' come sono: index.html deve stare al primo livello.
+Se modifichi un file, cambia anche il nome in testa a sw.js, altrimenti chi ha gia' aperto il sito vede la versione vecchia.
+Illustrazioni: Pamela Colman Smith, 1909, pubblico dominio. Caratteri: Goudy Bookletter 1911 e Alegreya Sans, licenza SIL Open Font License.
